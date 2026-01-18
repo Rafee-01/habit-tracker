@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Digital Habit Tracker</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #f4f4f4;
+    padding: 20px;
+}
+
+.container {
+    background: white;
+    padding: 20px;
+    overflow-x: auto;
+}
+
+h1 {
+    margin-bottom: 10px;
+}
+
+/* ===== TABLE ===== */
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-bottom: 30px;
+}
+
+th, td {
+    border-bottom: 1px solid #ddd;
+    padding: 6px;
+    font-size: 12px;
+    text-align: center;
+}
+
+th {
+    background: #eee;
+}
+
+.habit-name {
+    text-align: left;
+    min-width: 160px;
+    font-weight: bold;
+}
+
+/* ===== CIRCLE CHECKBOX ===== */
+.circle {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid #333;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.circle:checked {
+    background: #333;
+}
+
+/* ===== SAVE BUTTON ===== */
+#saveBtn {
+    padding: 10px 20px;
+    background: #333;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+#saveBtn:hover {
+    background: #555;
+}
+
+#saveMsg {
+    color: green;
+    margin-top: 8px;
+}
+
+/* ===== GRAPH ===== */
+.graph {
+    margin-top: 30px;
+}
+
+.graph-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.graph-label {
+    width: 160px;
+    font-size: 14px;
+}
+
+.graph-bar {
+    flex: 1;
+    height: 18px;
+    background: #ddd;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.graph-fill {
+    height: 100%;
+    width: 0%;
+    background: #333;
+    transition: width 0.3s;
+}
+
+.graph-percent {
+    width: 50px;
+    text-align: right;
+    font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>TRACKER</h1>
+
+<table>
+<tr>
+    <th class="habit-name">HABIT</th>
+    <!-- DAYS -->
+    <script>
+        for(let i=1;i<=31;i++){
+            document.write("<th>"+i+"</th>");
+        }
+    </script>
+</tr>
+
+<!-- ===== HABITS ===== -->
+<script>
+const habits = [
+    "Morning Prayer",
+    "Workout",
+    "No Fake Dopamine",
+    "Head Shower",
+    "Study About Front End",
+    "College Study",
+    "Evening Prayer",
+    "Night Prayer"
+];
+
+habits.forEach((habit, index) => {
+    document.write(`<tr data-habit="${index}">
+        <td class="habit-name">${habit}</td>`);
+    for(let i=0;i<31;i++){
+        document.write('<td><input type="checkbox" class="circle"></td>');
+    }
+    document.write('</tr>');
+});
+</script>
+</table>
+
+<!-- SAVE BUTTON -->
+<button id="saveBtn">💾 Save Progress</button>
+<p id="saveMsg"></p>
+
+<!-- ===== GRAPH ===== -->
+<div class="graph">
+<h2>📊 Habit Progress</h2>
+
+<script>
+habits.forEach((habit, index) => {
+    document.write(`
+    <div class="graph-row">
+        <div class="graph-label">${habit}</div>
+        <div class="graph-bar">
+            <div class="graph-fill" id="bar${index}"></div>
+        </div>
+        <div class="graph-percent" id="percent${index}">0%</div>
+    </div>
+    `);
+});
+</script>
+</div>
+
+</div>
+
+<script>
+const totalDays = 31;
+
+/* UPDATE GRAPH */
+function updateGraph() {
+    document.querySelectorAll("tr[data-habit]").forEach((row, index) => {
+        const checked = row.querySelectorAll("input:checked").length;
+        const percent = Math.round((checked / totalDays) * 100);
+
+        document.getElementById("bar"+index).style.width = percent + "%";
+        document.getElementById("percent"+index).innerText = percent + "%";
+    });
+}
+
+/* SAVE DATA */
+function saveProgress() {
+    let data = [];
+
+    document.querySelectorAll("tr[data-habit]").forEach(row => {
+        let rowData = [];
+        row.querySelectorAll("input").forEach(cb => {
+            rowData.push(cb.checked);
+        });
+        data.push(rowData);
+    });
+
+    localStorage.setItem("habitTrackerData", JSON.stringify(data));
+    document.getElementById("saveMsg").innerText = "Progress Saved ✅";
+}
+
+/* LOAD DATA */
+function loadProgress() {
+    const saved = JSON.parse(localStorage.getItem("habitTrackerData"));
+    if(!saved) return;
+
+    document.querySelectorAll("tr[data-habit]").forEach((row, i) => {
+        row.querySelectorAll("input").forEach((cb, j) => {
+            cb.checked = saved[i][j];
+        });
+    });
+
+    updateGraph();
+}
+
+document.addEventListener("change", updateGraph);
+document.getElementById("saveBtn").addEventListener("click", saveProgress);
+window.onload = loadProgress;
+</script>
+
+</body>
+</html>
